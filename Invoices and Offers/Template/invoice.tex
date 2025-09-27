@@ -1,0 +1,333 @@
+\documentclass[a4paper]{article}
+
+\usepackage[
+top=1.5cm,
+bottom=2cm,
+left=1.5cm, 
+right=1.5cm,
+headheight = 1.74cm,
+headsep = 1cm,
+% footskip = 1.5cm,
+% showframe,
+includeheadfoot
+]{geometry}
+
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% Font setup
+\usepackage[default,scale=0.95]{opensans}
+
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage{float}
+\usepackage{array}
+
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{P}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}\vspace{2pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{T}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}\vspace{2pt}}m{#1}}
+\newcolumntype{N}{@{}m{0pt}@{}}
+\newcolumntype{+}{!{\color{LightGrey}\vrule width 1pt}}
+\usepackage[none]{hyphenat}
+
+
+%%%%%%%%%%%%%%%%%%%%%%
+% content definition %
+%%%%%%%%%%%%%%%%%%%%%%
+
+\makeatletter
+\let\thetitle\@title
+\makeatother
+
+\usepackage[pdfencoding=auto,unicode, 
+bookmarks=false, 
+colorlinks=false, 
+pdfborder={0 0 0},
+pdftitle={Commercial Offer - AI Chatbot},
+pdfauthor={Wunderwerk AI Labs GmbH}, 
+pdfsubject={Commercial Offer},
+pdfkeywords={Offer, AI Chatbot}]{hyperref}
+\pagestyle{empty}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{array}
+% \usepackage{tabu}
+\usepackage{multicol}
+\usepackage[norule]{footmisc}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+%%%%%%%%%%%%%%%%%%%%%
+% color definitions %
+%%%%%%%%%%%%%%%%%%%%%
+
+
+\definecolor{footnotecolor}{HTML}{55B283}
+\definecolor{White}{HTML}{FFFFFF}
+\definecolor{highlightColor}{HTML}{0dbb72}% green
+\definecolor{subduedColor}{rgb}{0.45,0.45,0.45}% dark grey
+
+%%%%%%%%%%%%%%%%%%%%%
+% Automatic calculation system %
+%%%%%%%%%%%%%%%%%%%%%
+
+% Package for floating point calculations
+\usepackage{fp}
+
+% Counter to store the running total of all amounts
+\newcounter{totalamount}
+\setcounter{totalamount}{0}
+
+% Helper command to add an amount to the running total
+% Usage: \addtosum{amount_in_euros}
+\newcommand{\addtosum}[1]{%
+    \FPeval{\result}{clip(\thetotalamount + #1)}%
+    \setcounter{totalamount}{\result}%
+}
+
+% Format a numeric amount as currency with proper thousand separators
+% Handles amounts up to 999,999.99 with comma after thousands
+% Usage: \formatcurrency{numeric_amount}
+\newcommand{\formatcurrency}[1]{%
+    \FPeval{\tempnum}{clip(#1)}%
+    \FPifzero{\tempnum}%
+        \texteuro\ 0.00%
+    \else%
+        \FPeval{\intpart}{clip(trunc(\tempnum,0))}%
+        \FPeval{\fracpart}{clip((\tempnum - \intpart) * 100)}%
+        \FPeval{\thousands}{clip(trunc(\intpart/1000,0))}%
+        \FPeval{\remainder}{clip(\intpart - \thousands * 1000)}%
+        \FPifzero{\thousands}%
+            % Less than 1000: simple format
+            \texteuro\ \FPprint{\intpart}.\ifnum\fracpart<10 0\fi\FPprint{\fracpart}%
+        \else%
+            % 1000 or more: format with comma separator
+            \texteuro\ \FPprint{\thousands},\ifnum\remainder<100 0\fi\ifnum\remainder<10 0\fi\FPprint{\remainder}.\ifnum\fracpart<10 0\fi\FPprint{\fracpart}%
+        \fi%
+    \fi%
+}
+
+% Get the net total (sum of all amounts)
+\newcommand{\gettotal}{%
+    \FPeval{\result}{clip(\thetotalamount)}%
+    \formatcurrency{\result}%
+}
+
+% Calculate and format VAT (19% of net total)
+\newcommand{\getvat}{%
+    \FPeval{\vatamount}{clip(\thetotalamount * 0.19)}%
+    \formatcurrency{\vatamount}%
+}
+
+% Calculate and format grand total (net + VAT)
+\newcommand{\getgrandtotal}{%
+    \FPeval{\grandtotal}{clip(\thetotalamount * 1.19)}%
+    \formatcurrency{\grandtotal}%
+}
+
+% Main command for invoice line items
+% Adds amount to total and displays formatted currency
+% Usage: \amount{numeric_amount}
+\newcommand{\amount}[1]{%
+    \addtosum{#1}%
+    \formatcurrency{#1}%
+}
+
+%%%%%%%%%%%%%%%%%%%%%
+% Layout commands %
+%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*{\twocolumnlayout}[2]{
+    \begin{tabular}[t]{@{} p{.5\linewidth} @{} p{.5\linewidth} @{}} #1 & #2 \end{tabular}
+}
+\newenvironment{infoSection}{\tabular[t]{@{} r @{\hspace{0.5em}} l @{}}}{\endtabular}
+\newcommand{\infoBox}[2]{
+    {\color{highlightColor} #1} & \begin{minipage}[t]{.35\textwidth} #2 \end{minipage} \\
+    \noalign{\addvspace{2ex}}
+}
+\newcommand{\infoSub}[2]{
+    \noalign{\vspace{-1.8ex}}
+    {\color{subduedColor} #1} & \begin{minipage}[t]{.35\textwidth} \small\slshape #2 \end{minipage} \\
+    \noalign{\addvspace{2ex}}
+}
+
+\newcommand*{\tikzmark}[1]{\tikz[overlay,remember picture] \node ({#1}) {};}
+\newcommand*{\arrowbase}{\tikzmark{@p1}}
+\newcommand*{\arrowtarget}{\tikzmark{@p2}}
+\newcommand*{\drawarrow}{
+    \tikz[overlay,remember picture] {
+        \draw[->,thick,color=subduedColor] ($(@p1)+(0.75em,1.5ex)$) -| ($(@p2)+(-2em,0.7ex)$) -- ($(@p2)+(-0.5em,0.7ex)$);
+    }
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%
+% header and footer options %
+%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \includegraphics[width=2cm]{../../graphics/logo.png}\hspace{0.5cm}%
+  \raisebox{0.3cm}{\begin{tabular}[b]{@{}l@{}}
+    \color{highlightColor}\Large\textbf{Wunderwerk AI Labs GmbH} \\
+    \color{subduedColor}\normalsize Mariabrunnstr. 19, 52064 Aachen \\
+    \color{subduedColor}\normalsize hello@wunderwerk.ai
+  \end{tabular}}%
+}
+\fancyhead[C]{}
+\fancyhead[R]{\RaggedLeft \color{gray!95}\large \today}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.0}
+  {\color{highlightColor}Wunderwerk AI Labs GmbH} \\
+  \color{gray!95} Mariabrunnstr. 19, 52064 Aachen, Deutschland \\
+  \color{gray!95} hello@wunderwerk.ai
+}
+
+\let\oldfootrule\footrule% Copy \headrule into \oldheadrule
+\renewcommand{\footrule}{\color{gray!95}\oldfootrule}% Add colour to \headrule
+\renewcommand{\footrulewidth}{1pt}
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\begin{document}
+
+\setlength{\tabcolsep}{3pt}
+
+% \begingroup
+%     \begin{minipage}{6cm}
+%       \includegraphics[width=6cm]{1.png}
+%     \end{minipage}
+%     \hfill
+%     \begin{minipage}{\dimexpr\linewidth-6cm-2em}
+%       \RaggedLeft
+%       \begin{tabular}[t]{C{8cm}}
+%           {\color{gray!95}\Huge INVOICE \#123} \\
+%           {\color{gray!95} \today}
+%       \end{tabular}
+%     \end{minipage}\par
+% \endgroup
+% \vspace*{1cm}
+
+\twocolumnlayout{
+  \begin{infoSection}
+      \infoBox{Client}{Patient Organization \\
+                       \small\color{subduedColor} Address to be provided by client}
+      \infoBox{Contact}{To be confirmed}
+  \end{infoSection}
+}{
+  \begin{infoSection}
+      \infoBox{Offer Reference}{AICHATBOT2025}
+      \infoBox{Offer Validity}{60 days from offer date}
+  \end{infoSection}
+}
+
+\bigskip
+
+
+\begin{minipage}{0.94\linewidth}
+{\color{highlightColor} \textbf{Description}}
+
+\vspace{2pt}
+
+\justifying
+\noindent AI-Enabled Patient Chatbot with RAG — Offer for an AI‑powered patient chatbot that answers questions from a curated, client‑approved corpus and cites verifiable sources, linking original documents where helpful. Retrieval‑Augmented Generation (RAG) ensures traceable, source‑grounded responses. Delivered as an accessible, embeddable web UI with GDPR‑compliant EU hosting, monitoring, and updates. Includes deployment and 24 months of support/operations with a quota of 100,000 completed patient queries. Not a medical device and not a substitute for professional medical advice.
+\end{minipage}
+
+\medskip
+
+\begin{longtable}{L{0.6\linewidth}  C{0.15\linewidth} R{0.15\linewidth} N}
+
+\hline
+\\[0.1cm]
+\color{highlightColor}Item& \color{highlightColor}Currency & \color{highlightColor}Amount Ex-VAT&\\[0.125cm]
+\hline
+\\[0.3cm]
+\endhead
+
+\hline
+\endfoot
+
+ Project Setup \& Requirements \\\nopagebreak
+ \small\color{subduedColor} Kick-off, goals, use cases, success criteria &
+ EUR&
+\amount{9000}
+&\\[0.5cm]\nopagebreak
+ Source Catalog \& Data Preparation \\\nopagebreak
+ \small\color{subduedColor} Curate/structure approved sources, metadata, versioning &
+ EUR&
+\amount{13000}
+&\\[0.5cm]\nopagebreak
+ RAG Pipeline \& Index \\\nopagebreak
+ \small\color{subduedColor} Ingestion, normalization, chunking, embeddings, vector index, updates &
+ EUR&
+\amount{24000}
+&\\[0.5cm]
+ Answer \& Citation Logic \\\nopagebreak
+ \small\color{subduedColor} Formatted answers, citations, link-health checks, citation style &
+ EUR&
+\amount{10000}
+&\\[0.5cm]
+ UI/UX Concept \\\nopagebreak
+ \small\color{subduedColor} Prototypes, accessibility concept &
+ EUR&
+\amount{7000}
+&\\[0.5cm]
+ Frontend Implementation (Web UI) \\\nopagebreak
+ \small\color{subduedColor} Set up \& program the user interface; responsive; embeddable &
+ EUR&
+\amount{16000}
+&\\[0.5cm]
+ Backend \& Integrations \\\nopagebreak
+ \small\color{subduedColor} Orchestration, API gateway, Auth, rate limits, audit logs &
+ EUR&
+\amount{14000}
+&\\[0.5cm]
+ Quality \& Safety (Guardrails) \\\nopagebreak
+ \small\color{subduedColor} Filters, medical disclaimers, hallucination reduction &
+ EUR&
+\amount{8000}
+&\\[0.5cm]
+ Testing, Pilot \& Evaluation \\\nopagebreak
+ \small\color{subduedColor} Gold set, offline/online tests, accuracy/coverage metrics &
+ EUR&
+\amount{7000}
+&\\[0.5cm]
+ Deployment \& CI/CD/Observability \\\nopagebreak
+ \small\color{subduedColor} Staging/prod, IaC, monitoring/alerting, rollbacks &
+ EUR&
+\amount{8000}
+&\\[0.5cm]
+ Training \& Documentation \\\nopagebreak
+ \small\color{subduedColor} Admin handbook, "Sources \& Citations" styleguide, team training &
+ EUR&
+\amount{6000}
+&\\[0.5cm]
+ Operations, Hosting \& LLM Usage (24 months) \\\nopagebreak
+ \small\color{subduedColor} SLA 99.5\%/month, patches, index refresh, monitoring; includes 100,000 patient queries &
+ EUR&
+\amount{14000}
+&\\[0.5cm]
+ Project Management \& Steering \\\nopagebreak
+ \small\color{subduedColor} Sprints, stand-ups, governance reporting &
+ EUR&
+\amount{14000}
+&\\[0.5cm]
+
+
+\hline
+\\[0.3cm]
+&\color{highlightColor}\RaggedLeft Total Ex-Vat:& \gettotal&\\[0.4cm]
+&\color{highlightColor}\RaggedLeft Vat (19\%):& \getvat&\\[0.4cm]
+&\color{highlightColor}\RaggedLeft Total:& \getgrandtotal&\\[0.4cm]
+
+\end{longtable}
+
+
+
+\end{document}
